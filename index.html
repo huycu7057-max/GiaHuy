@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Nguyên Phân Và Những Người Bạn</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#dff6ff,#ffffff);
+  text-align:center;
+  padding:20px;
+}
+.box{
+  background:white;
+  max-width:600px;
+  margin:auto;
+  padding:20px;
+  border-radius:15px;
+  box-shadow:0 0 15px rgba(0,0,0,0.2);
+}
+button{
+  width:90%;
+  padding:12px;
+  margin:8px auto;
+  border:none;
+  border-radius:10px;
+  font-size:16px;
+  cursor:pointer;
+}
+button:hover{background:#e3f2ff}
+.correct{background:#b6f5c6}
+.wrong{background:#ffb3b3}
+.hidden{display:none}
+.timer{font-weight:bold;color:#d60000}
+select{padding:5px;font-size:15px}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>🧬 GAME QUÁ TRÌNH NGUYÊN PHÂN</h2>
+<p class="timer">⏱ Thời gian: <span id="time">15</span>s</p>
+
+<p id="question"></p>
+<button id="a" onclick="answer(0)"></button>
+<button id="b" onclick="answer(1)"></button>
+<button id="c" onclick="answer(2)"></button>
+<button id="d" onclick="answer(3)"></button>
+
+<p id="feedback"></p>
+<p>⭐ Điểm: <span id="score">0</span></p>
+
+<div id="match" class="hidden">
+<h3>🔗 GHÉP KÌ – HIỆN TƯỢNG</h3>
+
+<select id="m1">
+<option>Kì nào?</option>
+<option>Kì đầu</option>
+<option>Kì giữa</option>
+<option>Kì sau</option>
+<option>Kì cuối</option>
+</select> → NST co xoắn, màng nhân tiêu biến
+<br><br>
+
+<select id="m2">
+<option>Kì nào?</option>
+<option>Kì đầu</option>
+<option>Kì giữa</option>
+<option>Kì sau</option>
+<option>Kì cuối</option>
+</select> → NST xếp 1 hàng ở xích đạo
+<br><br>
+
+<select id="m3">
+<option>Kì nào?</option>
+<option>Kì đầu</option>
+<option>Kì giữa</option>
+<option>Kì sau</option>
+<option>Kì cuối</option>
+</select> → NST tách nhau ở tâm động
+<br><br>
+
+<select id="m4">
+<option>Kì nào?</option>
+<option>Kì đầu</option>
+<option>Kì giữa</option>
+<option>Kì sau</option>
+<option>Kì cuối</option>
+</select> → Hình thành 2 nhân con
+<br><br>
+
+<button onclick="checkMatch()">✔️ Kiểm tra</button>
+<p id="matchResult"></p>
+</div>
+</div>
+
+<script>
+const quiz=[
+{q:"Nguyên phân gồm mấy kì?",a:["2","3","4","5"],c:2},
+{q:"NST co xoắn cực đại ở kì nào?",a:["Kì đầu","Kì giữa","Kì sau","Kì cuối"],c:1},
+{q:"NST tách nhau ở tâm động xảy ra ở:",a:["Kì đầu","Kì giữa","Kì sau","Kì cuối"],c:2},
+{q:"Sau nguyên phân tạo ra:",a:["2 tế bào giống hệt","4 tế bào","2 tế bào khác nhau","1 tế bào"],c:0},
+
+{q:"Nguyên phân xảy ra chủ yếu ở loại tế bào nào?",a:["Tế bào sinh dục","Tế bào soma","Giao tử","Hợp tử"],c:1},
+{q:"Ở kì giữa của nguyên phân, NST có đặc điểm:",a:["Co xoắn dần","Xếp 1 hàng ở mặt phẳng xích đạo","Tách nhau ở tâm động","Dãn xoắn"],c:1},
+{q:"Màng nhân và nhân con tiêu biến hoàn toàn ở kì:",a:["Kì đầu","Kì giữa","Kì sau","Kì cuối"],c:0},
+{q:"Thoi vô sắc có vai trò gì?",a:["Tổng hợp NST","Kéo NST phân li","Tạo màng nhân","Tạo tế bào chất"],c:1},
+{q:"Ở kì sau, mỗi NST kép tách thành:",a:["1 NST đơn","2 NST đơn","2 NST kép","4 NST đơn"],c:1},
+{q:"Kết quả của nguyên phân là:",a:["Giảm số NST","Tăng số NST","Giữ nguyên bộ NST","Biến đổi NST"],c:2},
+{q:"Nguyên phân có ý nghĩa:",a:["Tạo giao tử","Duy trì ổn định bộ NST","Tạo biến dị tổ hợp","Giảm số NST"],c:1},
+{q:"Kì cuối của nguyên phân có hiện tượng:",a:["NST xếp xích đạo","NST tách nhau","NST dãn xoắn, hình thành nhân mới","NST co xoắn cực đại"],c:2}
+];
+let i=0,score=0,time=15,timer;
+
+function load(){
+document.getElementById("question").innerText=quiz[i].q;
+["a","b","c","d"].forEach((id,n)=>{
+let btn=document.getElementById(id);
+btn.innerText=quiz[i].a[n];
+btn.className="";
+btn.disabled=false;
+});
+time=15;
+document.getElementById("time").innerText=time;
+timer=setInterval(countdown,1000);
+}
+
+function countdown(){
+time--;
+document.getElementById("time").innerText=time;
+if(time<=0){
+clearInterval(timer);
+answer(-1);
+}
+}
+
+function answer(choice){
+clearInterval(timer);
+let correct=quiz[i].c;
+["a","b","c","d"].forEach((id,n)=>{
+let btn=document.getElementById(id);
+btn.disabled=true;
+if(n===correct) btn.classList.add("correct");
+if(n===choice && n!==correct) btn.classList.add("wrong");
+});
+if(choice===correct){
+score++;
+document.getElementById("feedback").innerText="✅ Chính xác!";
+}else{
+document.getElementById("feedback").innerText="❌ Sai!";
+}
+document.getElementById("score").innerText=score;
+i++;
+if(i<quiz.length){
+setTimeout(()=>{document.getElementById("feedback").innerText="";load();},1500);
+}else{
+setTimeout(endGame,1500);
+}
+}
+
+function endGame(){
+document.getElementById("question").innerText="🎉 Hoàn thành trắc nghiệm!";
+["a","b","c","d"].forEach(id=>document.getElementById(id).style.display="none");
+document.getElementById("match").classList.remove("hidden");
+}
+
+function checkMatch(){
+let ok=0;
+if(m1.value==="Kì đầu") ok++;
+if(m2.value==="Kì giữa") ok++;
+if(m3.value==="Kì sau") ok++;
+if(m4.value==="Kì cuối") ok++;
+document.getElementById("matchResult").innerText="✔️ Đúng "+ok+"/4 cặp";
+}
+
+setTimeout(load, 500);
+</script>
+
+</body>
+</html>
